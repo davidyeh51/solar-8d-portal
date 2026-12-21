@@ -248,6 +248,96 @@ table.data-table tr:hover td {
   .slide { display: block !important; padding: 10px 0 !important; page-break-after: always; }
   body { background: #fff !important; font-size: 12px !important; }
 }
+
+/* === v2.0 Dual-Version (給國泰電業 vs 內部團隊) === */
+body.owner-mode .internal-only { display: none !important; }
+body:not(.owner-mode) .owner-only { display: none !important; }
+body.owner-mode .slide.internal-slide { display: none !important; }
+body.owner-mode .navtab.internal-nav { display: none !important; }
+
+.audience-switch {
+  display: inline-flex; align-items: center; background: #EEF3F8;
+  border: 1px solid var(--line); border-radius: 20px; padding: 2px; gap: 2px;
+}
+.audience-btn {
+  border: none; background: transparent; padding: 4px 10px; border-radius: 16px;
+  font-size: 0.74rem; font-weight: 800; color: var(--ink-2); cursor: pointer; transition: all .2s;
+  white-space: nowrap;
+}
+.audience-btn.active.owner { background: #128F9C; color: #fff; box-shadow: 0 1px 4px rgba(18,143,156,0.35); }
+.audience-btn.active.internal { background: #0C3A63; color: #fff; box-shadow: 0 1px 4px rgba(12,58,99,0.35); }
+
+.edition-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 16px; font-size: 0.73rem; font-weight: 800;
+  white-space: nowrap;
+}
+.edition-pill.owner { background: #E6F7F8; color: #0E7480; border: 1px solid #9ADCE3; }
+.edition-pill.internal { background: #EBF3FA; color: #0C3A63; border: 1px solid #B5D0E8; }
+
+.user-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #F4F7FA; border: 1px solid var(--line); border-radius: 20px;
+  padding: 3px 10px 3px 4px; font-size: 0.74rem; color: var(--ink);
+}
+.user-avatar {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--blue-dd);
+  color: #fff; font-weight: 900; font-size: 0.72rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-admin {
+  background: linear-gradient(135deg, #D98A1E, #B96D0D); color: #fff; border: none;
+  padding: 5px 11px; border-radius: 6px; font-size: 0.75rem; font-weight: 800;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.btn-admin:hover { filter: brightness(1.06); }
+.btn-pptx {
+  background: linear-gradient(135deg, #C84B31, #A83820); color: #fff; border: none;
+  padding: 5px 11px; border-radius: 6px; font-size: 0.75rem; font-weight: 800;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  text-decoration: none;
+}
+.btn-pptx:hover { filter: brightness(1.08); }
+
+/* === Auth Gate Overlay === */
+.auth-gate {
+  position: fixed; inset: 0; z-index: 9999;
+  background: radial-gradient(circle at 20% 20%, #164873 0%, #0A2540 55%, #061526 100%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.auth-gate.hidden { display: none !important; }
+.auth-card {
+  width: 100%; max-width: 470px; background: #fff; border-radius: 16px;
+  padding: 32px 30px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); text-align: center;
+  border-top: 5px solid #128F9C;
+}
+.google-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: #fff; color: #1F2937; border: 1.5px solid #CBD5E1; border-radius: 10px;
+  padding: 12px 18px; font-size: 0.96rem; font-weight: 800; cursor: pointer;
+  transition: all .2s; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.google-btn:hover { background: #F8FAFC; border-color: #1968AD; box-shadow: 0 4px 12px rgba(25,104,173,0.16); }
+.auth-role-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 22px; text-align: left;
+}
+.auth-role-box {
+  background: #F6F9FC; border: 1px solid #DCE5F0; border-radius: 8px; padding: 10px 12px; font-size: 0.76rem;
+}
+.owner-callout-box {
+  background: linear-gradient(135deg, #F0F9FA 0%, #FFFFFF 100%);
+  border: 1.5px solid #9ADCE3; border-left: 5px solid #128F9C;
+  border-radius: 10px; padding: 16px 20px; margin-bottom: 16px;
+}
+.admin-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 14px; }
+.admin-tab {
+  padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: #F8FAFC;
+  font-size: 0.8rem; font-weight: 800; cursor: pointer; color: var(--ink-2);
+}
+.admin-tab.active { background: var(--blue-dd); color: #fff; border-color: var(--blue-dd); }
+.admin-panel-section { display: none; }
+.admin-panel-section.active { display: block; }
+
 </style>
 </head>
 <body class="presentation-mode">
@@ -265,30 +355,53 @@ table.data-table tr:hover td {
     <nav class="topnav" id="topNav">
     <button class="navtab active" onclick="goToSlide(0)">00 封面與導覽</button>
     <button class="navtab" onclick="goToSlide(1)">01 執行摘要</button>
-    <button class="navtab" onclick="goToSlide(2)">02 D0/D1 安全與RACI</button>
+    <button class="navtab internal-nav" onclick="goToSlide(2)">02 D0/D1 安全與RACI</button>
     <button class="navtab" onclick="goToSlide(3)">03 D2 5W2H量化總檢</button>
-    <button class="navtab" onclick="goToSlide(4)">04 D3 暫時圍堵處置</button>
+    <button class="navtab internal-nav" onclick="goToSlide(4)">04 D3 暫時圍堵處置</button>
     <button class="navtab" onclick="goToSlide(5)">05 D4 根因：P2P與季節遮陰</button>
     <button class="navtab" onclick="goToSlide(6)">06 D4 根因：斷路跳脫與假說</button>
     <button class="navtab" onclick="goToSlide(7)">07 電氣圖紙與噪音確診</button>
     <button class="navtab" onclick="goToSlide(8)">08 DY 3.241 三級代償模型</button>
     <button class="navtab" onclick="goToSlide(9)">09 D5 永久對策與修繕清冊</button>
-    <button class="navtab" onclick="goToSlide(10)">10 D6 執行成效與驗收指標</button>
-    <button class="navtab" onclick="goToSlide(11)">11 D7 防止再發與維運SOP</button>
+    <button class="navtab internal-nav" onclick="goToSlide(10)">10 D6 執行成效與驗收指標</button>
+    <button class="navtab internal-nav" onclick="goToSlide(11)">11 D7 防止再發與維運SOP</button>
     <button class="navtab" onclick="goToSlide(12)">12 D8 12.5年財務模型</button>
-    <button class="navtab" onclick="goToSlide(13)">13 附錄與45台數據檢視器</button>
+    <button class="navtab internal-nav" onclick="goToSlide(13)">13 附錄與45台數據檢視器</button>
     <button class="navtab" onclick="goToSlide(14)">14 Supabase 與CAD圖資中心</button>
   </nav>
 
-  <div class="topbar-actions">
-    <div id="connStatusPill" class="conn-pill local" title="點擊設定 Supabase 雲端連線" onclick="openModal('settingsModal')">
-      <span style="font-size:11px;">●</span> <span id="connStatusText">本地展示模式</span>
+    <div class="topbar-actions" style="gap:6px; flex-wrap:nowrap;">
+    <!-- 版本切換器 (僅 admin 與 internal 可見) -->
+    <div id="audienceSwitchWrap" class="audience-switch" style="display:none;" title="切換「給國泰電業(業主版)」或「內部團隊(技術細節版)」">
+      <button id="btnModeOwner" class="audience-btn owner" onclick="setAudienceMode('owner')">🏛️ 給國泰電業</button>
+      <button id="btnModeInternal" class="audience-btn internal active" onclick="setAudienceMode('internal')">🛠️ 內部團隊</button>
     </div>
-    <button class="btn-toggle-view" id="viewToggleBtn" onclick="toggleViewMode()">
-      📑 卷軸模式
+    <!-- 業主專屬版本徽章 (僅 owner 角色可見) -->
+    <div id="ownerFixedBadge" class="edition-pill owner" style="display:none;">
+      🏛️ 給國泰電業（業主版）
+    </div>
+    <!-- 下載 PPTX 按鈕 -->
+    <button class="btn-pptx" onclick="openPptxModal()" title="下載可編輯 PowerPoint 簡報檔案">
+      📥 下載 PPTX
     </button>
-    <button class="btn-action-sm" onclick="window.print()">
-      🖨️ 列印/PDF
+    <!-- 管理者權限控制台 (僅 admin 可見) -->
+    <button id="adminPanelBtn" class="btn-admin" style="display:none;" onclick="openAdminPanel()" title="管理 Google 帳號存取權限與稽核紀錄">
+      👑 管理者
+    </button>
+    <!-- 使用者資訊與登出 -->
+    <div id="userProfileChip" class="user-chip" style="display:none;">
+      <div id="userAvatarEl" class="user-avatar">D</div>
+      <span id="userEmailShort" style="font-weight:700; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">未登入</span>
+      <button onclick="signOutGoogle()" style="border:none; background:transparent; color:var(--coral); font-weight:800; font-size:0.72rem; cursor:pointer; padding:0 2px;" title="登出 Google 帳號">登出</button>
+    </div>
+    <div id="connStatusPill" class="conn-pill online internal-only" title="Supabase 雲端連線狀態" onclick="openModal('settingsModal')" style="display:none;">
+      <span style="font-size:11px;">●</span> <span id="connStatusText">雲端已連線</span>
+    </div>
+    <button class="btn-toggle-view" id="viewToggleBtn" onclick="toggleViewMode()" title="切換簡報模式 / 卷軸閱讀模式">
+      📑 卷軸
+    </button>
+    <button class="btn-action-sm" onclick="window.print()" title="列印或匯出 PDF">
+      🖨️
     </button>
   </div>
 </header>
@@ -462,7 +575,7 @@ table.data-table tr:hover td {
   </section>
 
   <!-- SLIDE 2: D0 緊急安全處置 ＆ D1 RACI 團隊 -->
-  <section class="slide" id="slide-2">
+  <section class="slide internal-slide" id="slide-2">
     <div style="margin-bottom:20px;">
       <h2 style="font-size:1.3rem; font-weight:900; color:var(--ink);">02 D0 緊急處置安全評估 ＆ D1 跨職能小組</h2>
       <p style="font-size:0.86rem; color:var(--ink-2);">高壓直流 1000V 防弧閃評估、DELTA M30A 內部安全紅線與跨職能權責矩陣</p>
@@ -584,7 +697,7 @@ table.data-table tr:hover td {
   </section>
 
   <!-- SLIDE 4: D3 暫時圍堵處置 -->
-  <section class="slide" id="slide-4">
+  <section class="slide internal-slide" id="slide-4">
     <div style="margin-bottom:20px;">
       <h2 style="font-size:1.3rem; font-weight:900; color:var(--ink);">04 D3 暫時圍堵處置 ＆ 48 小時止血行動清冊</h2>
       <p style="font-size:0.86rem; color:var(--ink-2);">遏止電氣火載風險、穩定 DELTA M30A 逆變器通訊、建立現場快速止血防線</p>
@@ -1097,7 +1210,7 @@ table.data-table tr:hover td {
   </section>
 
   <!-- SLIDE 8: D6 執行成效 ＆ 結案驗收門檻指標 -->
-  <section class="slide" id="slide-10">
+  <section class="slide internal-slide" id="slide-10">
     <div style="margin-bottom:20px;">
       <h2 style="font-size:1.3rem; font-weight:900; color:var(--ink);">10 D6 執行成效驗證 ＆ 結案門檻指標</h2>
       <p style="font-size:0.86rem; color:var(--ink-2);">發電效率 DY 自 2.89 躍升至 3.241 之逐月產能回補與 PAC 驗收準則</p>
@@ -1166,7 +1279,7 @@ table.data-table tr:hover td {
   </section>
 
   <!-- SLIDE 9: D7 防止再發機制 ＆ 維運 SOP 修訂 -->
-  <section class="slide" id="slide-11">
+  <section class="slide internal-slide" id="slide-11">
     <div style="margin-bottom:20px;">
       <h2 style="font-size:1.3rem; font-weight:900; color:var(--ink);">11 D7 防止再發機制 ＆ 維運 SOP 修訂</h2>
       <p style="font-size:0.86rem; color:var(--ink-2);">由「被動故障搶修」轉型為「UNSW 演算法驅動的預測性智慧維運體系」</p>
@@ -1275,7 +1388,7 @@ table.data-table tr:hover td {
   </section>
 
   <!-- SLIDE 11: 附錄與 45 台變流器原始數據檢視器 -->
-  <section class="slide" id="slide-13">
+  <section class="slide internal-slide" id="slide-13">
     <div style="margin-bottom:20px;">
       <h2 style="font-size:1.3rem; font-weight:900; color:var(--ink);">13 附錄：45 台 DELTA M30A 數據檢視器 ＆ 工安規範</h2>
       <p style="font-size:0.86rem; color:var(--ink-2);">支援動態即時搜尋、P1~P4 等級過濾與單鍵 CSV 匯出功能</p>
@@ -1643,8 +1756,21 @@ function openDrawingModal(src, title) {
 
 // 2. 幻燈片切換與卷軸模式
 // ==============================================================================
+function getVisibleSlideIndices() {
+  const isOwner = document.body.classList.contains('owner-mode');
+  const indices = [];
+  document.querySelectorAll('.slide').forEach((s, i) => {
+    if (!isOwner || !s.classList.contains('internal-slide')) {
+      indices.push(i);
+    }
+  });
+  return indices;
+}
+
 function goToSlide(n) {
-  if (n < 0 || n >= totalSlides) return;
+  const visible = getVisibleSlideIndices();
+  if (!visible.length) return;
+  if (!visible.includes(n)) n = visible[0];
   currentSlide = n;
   document.querySelectorAll('.slide').forEach((s, i) => {
     s.classList.toggle('active', i === currentSlide);
@@ -1652,15 +1778,14 @@ function goToSlide(n) {
   document.querySelectorAll('.navtab').forEach((t, i) => {
     t.classList.toggle('active', i === currentSlide);
   });
+  const pos = visible.indexOf(currentSlide);
   const indicator = document.getElementById('slideIndicator');
-  if (indicator) indicator.textContent = (currentSlide + 1) + ' / ' + totalSlides;
-  
-  // Resize ECharts
+  if (indicator) indicator.textContent = (pos + 1) + ' / ' + visible.length;
+
   setTimeout(() => {
     window.dispatchEvent(new Event('resize'));
-  }, 100);
+  }, 120);
 
-  // Scroll into view if in continuous mode
   if (document.body.classList.contains('continuous-mode')) {
     const el = document.getElementById('slide-' + n);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -1668,10 +1793,14 @@ function goToSlide(n) {
 }
 
 function nextSlide() {
-  if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+  const visible = getVisibleSlideIndices();
+  const pos = visible.indexOf(currentSlide);
+  if (pos >= 0 && pos < visible.length - 1) goToSlide(visible[pos + 1]);
 }
 function prevSlide() {
-  if (currentSlide > 0) goToSlide(currentSlide - 1);
+  const visible = getVisibleSlideIndices();
+  const pos = visible.indexOf(currentSlide);
+  if (pos > 0) goToSlide(visible[pos - 1]);
 }
 
 document.addEventListener('keydown', (e) => {
@@ -2007,19 +2136,346 @@ function exportInverterCSV() {
 // ==============================================================================
 // 6. Supabase 整合機制 (Auth, Storage, Database)
 // ==============================================================================
+
+// ==============================================================================
+// 6.1 Supabase 預設公開連線 (僅使用公開 Anon Key，後端由 RLS 嚴格控管)
+// ==============================================================================
+const DEFAULT_SUPABASE_URL = 'https://cowljafosekwvxithwjd.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNvd2xqYWZvc2Vrd3Z4aXRod2pkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NTYzODcsImV4cCI6MjA5NDIzMjM4N30.c8YXP7EXDeTOw-mJEmnYZ_DJeZv6Qt6HVDzEf8J2K_I';
+const ADMIN_FALLBACK_EMAIL = 'davidyeh51@gmail.com';
+
+let currentUser = null;
+let currentMemberRole = null; // 'admin' | 'internal' | 'owner'
+
+function setAudienceMode(mode) {
+  if (currentMemberRole === 'owner' && mode !== 'owner') return;
+  const isOwner = (mode === 'owner');
+  document.body.classList.toggle('owner-mode', isOwner);
+  document.body.classList.toggle('internal-mode', !isOwner);
+
+  const btnO = document.getElementById('btnModeOwner');
+  const btnI = document.getElementById('btnModeInternal');
+  if (btnO) btnO.classList.toggle('active', isOwner);
+  if (btnI) btnI.classList.toggle('active', !isOwner);
+
+  document.title = isOwner
+    ? '遠東鋼鐵一~三期 1,481.8kWp｜給國泰電業(業主版) 異常診斷與整改簡報'
+    : '遠東鋼鐵一~三期 1,481.8kWp｜內部團隊(技術細節版) 8D 執行平台';
+
+  goToSlide(currentSlide);
+  logAuditAction('switch_view', mode);
+}
+
+function openPptxModal() {
+  openModal('pptxModal');
+}
+
+async function signInWithGoogle() {
+  if (!supabaseClient) {
+    alert('Supabase 連線尚未就緒，請重新整理頁面。');
+    return;
+  }
+  const redirectUrl = window.location.origin + window.location.pathname;
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: redirectUrl,
+      queryParams: { prompt: 'select_account' }
+    }
+  });
+  if (error) {
+    alert('Google 登入啟動失敗：' + error.message);
+  }
+}
+
+async function signOutGoogle() {
+  if (supabaseClient) {
+    await supabaseClient.auth.signOut();
+  }
+  currentUser = null;
+  currentMemberRole = null;
+  showAuthGate('login');
+}
+
+function showAuthGate(state, emailText) {
+  const gate = document.getElementById('authGateOverlay');
+  if (!gate) return;
+  gate.classList.remove('hidden');
+  document.getElementById('authStateLogin').style.display = (state === 'login') ? 'block' : 'none';
+  document.getElementById('authStateLoading').style.display = (state === 'loading') ? 'block' : 'none';
+  document.getElementById('authStateDenied').style.display = (state === 'denied') ? 'block' : 'none';
+  if (emailText) {
+    const el = document.getElementById('deniedUserEmail');
+    if (el) el.textContent = emailText;
+  }
+}
+
+function hideAuthGate() {
+  const gate = document.getElementById('authGateOverlay');
+  if (gate) gate.classList.add('hidden');
+}
+
+async function logAuditAction(action, viewMode) {
+  if (!supabaseClient || !currentUser) return;
+  try {
+    await supabaseClient.from('yuandong_audit_logs').insert([{
+      user_email: currentUser.email,
+      user_role: currentMemberRole || 'unknown',
+      action: action,
+      view_mode: viewMode || (document.body.classList.contains('owner-mode') ? 'owner' : 'internal')
+    }]);
+  } catch (e) { /* silent audit failure */ }
+}
+
+async function handleAuthenticatedSession(session) {
+  if (!session || !session.user) {
+    showAuthGate('login');
+    return;
+  }
+  currentUser = session.user;
+  showAuthGate('loading');
+
+  const email = (currentUser.email || '').toLowerCase();
+  let role = null;
+  let isActive = false;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('yuandong_members')
+      .select('role, is_active, display_name')
+      .ilike('email', email)
+      .maybeSingle();
+
+    if (!error && data) {
+      role = data.role;
+      isActive = data.is_active !== false;
+    } else if (email === ADMIN_FALLBACK_EMAIL) {
+      role = 'admin';
+      isActive = true;
+    }
+  } catch (e) {
+    if (email === ADMIN_FALLBACK_EMAIL) {
+      role = 'admin';
+      isActive = true;
+    }
+  }
+
+  if (!role || !isActive) {
+    currentMemberRole = 'unauthorized';
+    logAuditAction('access_denied', 'none');
+    showAuthGate('denied', currentUser.email);
+    return;
+  }
+
+  currentMemberRole = role;
+
+  // Update Header UI
+  const chip = document.getElementById('userProfileChip');
+  const avatar = document.getElementById('userAvatarEl');
+  const emailShort = document.getElementById('userEmailShort');
+  if (chip) chip.style.display = 'inline-flex';
+  if (avatar) avatar.textContent = (currentUser.email || 'U')[0].toUpperCase();
+  if (emailShort) emailShort.textContent = currentUser.email.split('@')[0];
+
+  const switchWrap = document.getElementById('audienceSwitchWrap');
+  const ownerBadge = document.getElementById('ownerFixedBadge');
+  const adminBtn = document.getElementById('adminPanelBtn');
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const requestedView = urlParams.get('view');
+
+  if (role === 'admin') {
+    if (switchWrap) switchWrap.style.display = 'inline-flex';
+    if (ownerBadge) ownerBadge.style.display = 'none';
+    if (adminBtn) adminBtn.style.display = 'inline-flex';
+    setAudienceMode(requestedView === 'cathay' || requestedView === 'owner' ? 'owner' : 'internal');
+  } else if (role === 'internal') {
+    if (switchWrap) switchWrap.style.display = 'inline-flex';
+    if (ownerBadge) ownerBadge.style.display = 'none';
+    if (adminBtn) adminBtn.style.display = 'none';
+    setAudienceMode(requestedView === 'cathay' || requestedView === 'owner' ? 'owner' : 'internal');
+  } else {
+    // owner (國泰電業)
+    if (switchWrap) switchWrap.style.display = 'none';
+    if (ownerBadge) ownerBadge.style.display = 'inline-flex';
+    if (adminBtn) adminBtn.style.display = 'none';
+    setAudienceMode('owner');
+  }
+
+  hideAuthGate();
+  logAuditAction('login_success', document.body.classList.contains('owner-mode') ? 'owner' : 'internal');
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 180);
+}
+
+// ==============================================================================
+// 6.2 👑 管理者權限控制台邏輯 (CRUD on yuandong_members / audit / work_orders)
+// ==============================================================================
+function openAdminPanel() {
+  if (currentMemberRole !== 'admin') return;
+  openModal('adminModal');
+  switchAdminTab('members');
+}
+
+function switchAdminTab(tab) {
+  ['members', 'logs', 'orders'].forEach(t => {
+    document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('admSec' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+  });
+  if (tab === 'members') loadAdminMembers();
+  if (tab === 'logs') loadAdminLogs();
+  if (tab === 'orders') loadAdminOrders();
+}
+
+async function loadAdminMembers() {
+  const tbody = document.getElementById('adminMembersBody');
+  if (!supabaseClient || !tbody) return;
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">⏳ 載入授權清單中...</td></tr>';
+  const { data, error } = await supabaseClient.from('yuandong_members').select('*').order('created_at', { ascending: true });
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--coral);">讀取失敗：${error.message}</td></tr>`;
+    return;
+  }
+  const roleMap = {
+    admin: '<span class="badge badge-p1">👑 最高管理者</span>',
+    internal: '<span class="badge badge-p2">🛠️ 內部團隊(細節版)</span>',
+    owner: '<span class="badge badge-p4">🏛️ 國泰電業(業主版)</span>'
+  };
+  tbody.innerHTML = data.map(m => `
+    <tr>
+      <td><strong>${m.email}</strong></td>
+      <td>${m.display_name || '-'} <br><small style="color:var(--ink-2);">${m.organization || ''}</small></td>
+      <td>${roleMap[m.role] || m.role}</td>
+      <td>${m.is_active ? '<span style="color:#1F7A4C; font-weight:800;">● 啟用中</span>' : '<span style="color:#94A3B8;">○ 已停用</span>'}</td>
+      <td>
+        ${m.email.toLowerCase() === ADMIN_FALLBACK_EMAIL ? '<small style="color:var(--ink-2);">主管理員</small>' : `
+          <select onchange="updateMemberRole('${m.id}', this.value)" style="font-size:0.74rem; padding:3px; border-radius:4px; border:1px solid #CBD5E1;">
+            <option value="owner" ${m.role==='owner'?'selected':''}>業主版</option>
+            <option value="internal" ${m.role==='internal'?'selected':''}>內部版</option>
+            <option value="admin" ${m.role==='admin'?'selected':''}>管理者</option>
+          </select>
+          <button onclick="deleteMember('${m.id}', '${m.email}')" style="border:none; background:#FEE2E2; color:#B91C1C; padding:3px 7px; border-radius:4px; font-size:0.72rem; cursor:pointer; margin-left:4px;">移除</button>
+        `}
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function addAuthorizedMember(e) {
+  e.preventDefault();
+  const statusEl = document.getElementById('adminMembersStatus');
+  const email = document.getElementById('newMemEmail').value.trim().toLowerCase();
+  const display_name = document.getElementById('newMemName').value.trim();
+  const organization = document.getElementById('newMemOrg').value.trim();
+  const role = document.getElementById('newMemRole').value;
+  if (!email) return;
+
+  statusEl.textContent = '⏳ 正在寫入 Supabase 授權名單...';
+  const { error } = await supabaseClient.from('yuandong_members').upsert([{
+    email, display_name, organization, role, is_active: true, updated_at: new Date().toISOString()
+  }], { onConflict: 'email' });
+
+  if (error) {
+    statusEl.innerHTML = `<span style="color:var(--coral);">❌ 新增失敗：${error.message}</span>`;
+  } else {
+    statusEl.innerHTML = `<span style="color:#1F7A4C;">✅ 已成功授權 ${email}！</span>`;
+    document.getElementById('newMemEmail').value = '';
+    document.getElementById('newMemName').value = '';
+    loadAdminMembers();
+  }
+}
+
+async function updateMemberRole(id, newRole) {
+  const { error } = await supabaseClient.from('yuandong_members').update({ role: newRole, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) alert('更新失敗：' + error.message);
+  else loadAdminMembers();
+}
+
+async function deleteMember(id, email) {
+  if (!confirm(`確定移除 ${email} 的存取權限？`)) return;
+  const { error } = await supabaseClient.from('yuandong_members').delete().eq('id', id);
+  if (error) alert('移除失敗：' + error.message);
+  else loadAdminMembers();
+}
+
+async function loadAdminLogs() {
+  const tbody = document.getElementById('adminLogsBody');
+  if (!supabaseClient || !tbody) return;
+  const { data, error } = await supabaseClient.from('yuandong_audit_logs').select('*').order('created_at', { ascending: false }).limit(30);
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--coral);">讀取失敗：${error.message}</td></tr>`;
+    return;
+  }
+  if (!data || !data.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">尚無登入稽核紀錄</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(l => `
+    <tr>
+      <td>${new Date(l.created_at).toLocaleString('zh-TW')}</td>
+      <td><strong>${l.user_email}</strong></td>
+      <td>${l.user_role || '-'}</td>
+      <td>${l.action}</td>
+      <td>${l.view_mode === 'owner' ? '🏛️ 給國泰電業' : '🛠️ 內部團隊'}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadAdminOrders() {
+  const tbody = document.getElementById('adminOrdersBody');
+  if (!supabaseClient || !tbody) return;
+  const { data, error } = await supabaseClient.from('work_orders').select('*').eq('case_no', 'PV-2026-KH01').order('created_at', { ascending: false }).limit(20);
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--coral);">讀取失敗：${error.message}</td></tr>`;
+    return;
+  }
+  if (!data || !data.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">尚無業主線上簽認工單</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(o => `
+    <tr>
+      <td>${new Date(o.created_at).toLocaleString('zh-TW')}</td>
+      <td><strong>${o.signer_name}</strong></td>
+      <td>${o.signer_contact}</td>
+      <td>NT$ ${Number(o.budget_ntd || 0).toLocaleString()}</td>
+      <td>${o.schedule_notes || ''} ${o.notes || ''}</td>
+    </tr>
+  `).join('');
+}
+
 function initSupabase() {
-  const url = localStorage.getItem('SOLAR_8D_SUPABASE_URL') || window.ENV_SUPABASE_URL;
-  const key = localStorage.getItem('SOLAR_8D_SUPABASE_KEY') || window.ENV_SUPABASE_KEY;
+  const url = localStorage.getItem('SOLAR_8D_SUPABASE_URL') || DEFAULT_SUPABASE_URL;
+  const key = localStorage.getItem('SOLAR_8D_SUPABASE_KEY') || DEFAULT_SUPABASE_ANON_KEY;
   if (url && key && window.supabase) {
     try {
-      supabaseClient = window.supabase.createClient(url, key);
+      supabaseClient = window.supabase.createClient(url, key, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
       updateConnUI(true);
+
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
+          handleAuthenticatedSession(session);
+        } else if (event === 'SIGNED_OUT') {
+          showAuthGate('login');
+        }
+      });
+
+      supabaseClient.auth.getSession().then(({ data: { session } }) => {
+        handleAuthenticatedSession(session);
+      });
     } catch(e) {
       console.warn("Supabase init error:", e);
       updateConnUI(false);
+      showAuthGate('login');
     }
   } else {
     updateConnUI(false);
+    showAuthGate('login');
   }
 }
 
@@ -2191,6 +2647,196 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
     <div style="flex:1; overflow:auto; text-align:center; background:#0B131E; border-radius:6px; padding:12px; display:flex; justify-content:center; align-items:center;">
       <img id="modalDrawingImg" src="" style="max-width:100%; max-height:75vh; object-fit:contain; border-radius:4px;" alt="High Res Drawing">
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================================== -->
+<!-- Google OAuth 登入閘門 (Supabase Auth Gate)                                  -->
+<!-- ========================================================================== -->
+<div class="auth-gate" id="authGateOverlay">
+  <div class="auth-card">
+    <div style="width:52px; height:52px; background:linear-gradient(135deg,#0C3A63,#128F9C); border-radius:14px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:24px; margin:0 auto 14px;">遠</div>
+    <div style="font-size:0.75rem; font-weight:800; color:#128F9C; letter-spacing:1px; margin-bottom:4px;">SOLAR 8D DIAGNOSTIC PLATFORM</div>
+    <h2 style="font-size:1.32rem; font-weight:900; color:#0C3A63; margin:0 0 8px;">遠東鋼鐵一~三期 1,481.8kWp<br>8D 異常診斷暨整改決策平台</h2>
+    <p style="font-size:0.82rem; color:#526071; margin:0 0 12px; line-height:1.5;">
+      本平台整合電廠機密監控數據、竣工電氣圖紙與財務模型，請使用授權之 Google 帳號登入檢視對應版本。
+    </p>
+
+    <div class="auth-role-grid">
+      <div class="auth-role-box">
+        <div style="font-weight:900; color:#0E7480; margin-bottom:3px;">🏛️ 給國泰電業 (業主版)</div>
+        <div style="color:#526071;">聚焦病因、病症、噪音解方、DY 3.241 履約路徑與 12.5 年投資效益。</div>
+      </div>
+      <div class="auth-role-box">
+        <div style="font-weight:900; color:#0C3A63; margin-bottom:3px;">🛠️ 內部團隊 (技術細節版)</div>
+        <div style="color:#526071;">完整 D0~D8 執行手冊、一~三期竣工圖紙、45 台全量數據與 SOP。</div>
+      </div>
+    </div>
+
+    <!-- State A: Not logged in -->
+    <div id="authStateLogin">
+      <button class="google-btn" onclick="signInWithGoogle()">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>使用 Google 帳號登入</span>
+      </button>
+      <div id="authLoginHint" style="font-size:0.75rem; color:#64748B; margin-top:12px;">
+        🔒 採用 Supabase OAuth 2.0 驗證與 PostgreSQL RLS 行級安全控管<br>
+        系統管理者：<strong>davidyeh51@gmail.com</strong>
+      </div>
+    </div>
+
+    <!-- State B: Loading -->
+    <div id="authStateLoading" style="display:none; padding:14px 0; font-size:0.86rem; color:#1968AD; font-weight:700;">
+      ⏳ 正在驗證 Google 身分與存取權限...
+    </div>
+
+    <!-- State C: Unauthorized Email -->
+    <div id="authStateDenied" style="display:none; background:#FFF5F5; border:1px solid #FECACA; border-radius:10px; padding:16px; text-align:left;">
+      <div style="font-weight:900; color:#B91C1C; font-size:0.92rem; margin-bottom:6px;">⛔ 此 Google 帳號尚未開通存取權限</div>
+      <div style="font-size:0.8rem; color:#374151; line-height:1.5; margin-bottom:12px;">
+        您目前登入的帳號：<strong id="deniedUserEmail"></strong><br>
+        請聯繫本案管理者 <strong>davidyeh51@gmail.com</strong>，於「管理者權限控制台」為您開通「國泰電業(業主版)」或「內部團隊(技術細節版)」權限。
+      </div>
+      <button class="btn-coral" style="width:100%; justify-content:center;" onclick="signOutGoogle()">切換其他 Google 帳號</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================== -->
+<!-- 雙版本 PPTX 下載視窗 (PPTX Download Modal)                                  -->
+<!-- ========================================================================== -->
+<div class="modal-overlay" id="pptxModal" onclick="closeModal('pptxModal')">
+  <div class="modal-box" style="max-width:600px;" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:14px;">
+      <h3 style="margin:0; font-size:1.08rem; font-weight:900; color:var(--ink);">📥 下載可編輯 PowerPoint 簡報 (.pptx)</h3>
+      <button class="btn-action-sm" onclick="closeModal('pptxModal')">✕ 關閉</button>
+    </div>
+    <p style="font-size:0.82rem; color:var(--ink-2); margin-bottom:14px;">
+      以下簡報皆為 16:9 寬螢幕原生 PowerPoint 檔案（所有文字、表格、卡片與圖紙皆可自由修改編修）：
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <!-- Owner PPTX -->
+      <div style="border:1.5px solid #9ADCE3; background:#F2FAFB; border-radius:10px; padding:14px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <div style="font-weight:900; color:#0E7480; font-size:0.95rem;">🏛️ 給國泰電業（業主版）診斷簡報.pptx</div>
+          <div style="font-size:0.78rem; color:#475569; margin-top:4px;">
+            10 頁精簡決策版｜清楚交代四大病症、四大病因、噪音成因與串列解方、DY 3.241 三級代償路徑、380.3 萬預算與 12.5 年 861 萬淨利。
+          </div>
+        </div>
+        <a href="downloads/yuandong_cathay_owner.pptx" download="遠東鋼鐵_給國泰電業(業主版)_診斷報告.pptx" class="btn-pptx" style="padding:9px 14px; font-size:0.82rem;">下載業主版</a>
+      </div>
+
+      <!-- Internal PPTX (only visible to internal / admin) -->
+      <div id="internalPptxRow" class="internal-only" style="border:1.5px solid #B5D0E8; background:#F4F8FC; border-radius:10px; padding:14px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <div style="font-weight:900; color:#0C3A63; font-size:0.95rem;">🛠️ 內部團隊（技術細節版）8D 執行報告.pptx</div>
+          <div style="font-size:0.78rem; color:#475569; margin-top:4px;">
+            15 頁完整施工版｜含 D0 工安 LOTO、D1 RACI、45 台兩極實測、D3 48h 派工、一~三期屋頂配置與直流串列圖、MPPT 跳線 SOP 與逐台配賦表。
+          </div>
+        </div>
+        <a href="downloads/yuandong_internal_team.pptx" download="遠東鋼鐵_內部團隊(技術細節版)_8D執行報告.pptx" class="btn-primary" style="padding:9px 14px; font-size:0.82rem; text-decoration:none; white-space:nowrap;">下載內部版</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================== -->
+<!-- 👑 管理者權限控制台 (Admin Panel Modal - 僅 davidyeh51@gmail.com 等管理者可見) -->
+<!-- ========================================================================== -->
+<div class="modal-overlay" id="adminModal" onclick="closeModal('adminModal')">
+  <div class="modal-box" style="max-width:860px; width:95%;" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:12px;">
+      <div>
+        <h3 style="margin:0; font-size:1.1rem; font-weight:900; color:var(--ink);">👑 管理者權限控制台 (Supabase RLS 同步)</h3>
+        <div style="font-size:0.76rem; color:var(--ink-2);">管理 Google 帳號存取角色（「給國泰電業業主版」vs「內部團隊技術細節版」）與查閱登入稽核</div>
+      </div>
+      <button class="btn-action-sm" onclick="closeModal('adminModal')">✕ 關閉</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" id="admTabMembers" onclick="switchAdminTab('members')">👥 授權成員管理</button>
+      <button class="admin-tab" id="admTabLogs" onclick="switchAdminTab('logs')">📜 登入與存取稽核</button>
+      <button class="admin-tab" id="admTabOrders" onclick="switchAdminTab('orders')">📝 線上整改工單</button>
+    </div>
+
+    <!-- Tab 1: Members -->
+    <div class="admin-panel-section active" id="admSecMembers">
+      <form onsubmit="addAuthorizedMember(event)" style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr auto; gap:8px; margin-bottom:14px; background:#F8FAFC; padding:12px; border-radius:8px; border:1px solid var(--line);">
+        <input type="email" id="newMemEmail" placeholder="輸入 Google Email (必填)" required style="padding:7px 10px; border:1px solid #CBD5E1; border-radius:6px; font-size:0.82rem;">
+        <input type="text" id="newMemName" placeholder="姓名/稱謂" style="padding:7px 10px; border:1px solid #CBD5E1; border-radius:6px; font-size:0.82rem;">
+        <input type="text" id="newMemOrg" placeholder="單位 (如 國泰電業)" value="國泰電業" style="padding:7px 10px; border:1px solid #CBD5E1; border-radius:6px; font-size:0.82rem;">
+        <select id="newMemRole" style="padding:7px 8px; border:1px solid #CBD5E1; border-radius:6px; font-size:0.82rem; font-weight:700;">
+          <option value="owner">🏛️ 國泰電業(業主版)</option>
+          <option value="internal">🛠️ 內部團隊(細節版)</option>
+          <option value="admin">👑 最高管理者</option>
+        </select>
+        <button type="submit" class="btn-primary" style="padding:7px 14px; font-size:0.82rem;">＋ 新增授權</button>
+      </form>
+      <div id="adminMembersStatus" style="font-size:0.78rem; margin-bottom:8px; color:var(--blue);"></div>
+      <div style="max-height:320px; overflow:auto;">
+        <table class="data-table" style="font-size:0.78rem;">
+          <thead>
+            <tr>
+              <th>Google Email</th>
+              <th>姓名 / 單位</th>
+              <th>存取角色</th>
+              <th>狀態</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="adminMembersBody">
+            <tr><td colspan="5" style="text-align:center; color:var(--ink-2);">載入中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 2: Audit Logs -->
+    <div class="admin-panel-section" id="admSecLogs">
+      <div style="max-height:360px; overflow:auto;">
+        <table class="data-table" style="font-size:0.78rem;">
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>Google Email</th>
+              <th>角色</th>
+              <th>動作</th>
+              <th>瀏覽版本</th>
+            </tr>
+          </thead>
+          <tbody id="adminLogsBody">
+            <tr><td colspan="5" style="text-align:center; color:var(--ink-2);">載入中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 3: Work Orders -->
+    <div class="admin-panel-section" id="admSecOrders">
+      <div style="max-height:360px; overflow:auto;">
+        <table class="data-table" style="font-size:0.78rem;">
+          <thead>
+            <tr>
+              <th>提交時間</th>
+              <th>簽認人</th>
+              <th>聯絡方式</th>
+              <th>預算 (未稅)</th>
+              <th>備註與排程</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrdersBody">
+            <tr><td colspan="5" style="text-align:center; color:var(--ink-2);">載入中...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
