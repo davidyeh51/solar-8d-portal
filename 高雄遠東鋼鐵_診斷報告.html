@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <style>
 :root {
@@ -2138,14 +2139,108 @@ function exportInverterCSV() {
 // ==============================================================================
 
 // ==============================================================================
-// 6.1 Supabase 預設公開連線 (僅使用公開 Anon Key，後端由 RLS 嚴格控管)
+// 6.1 Supabase 預設公開連線 + Google Identity Services (OIDC ID Token)
 // ==============================================================================
 const DEFAULT_SUPABASE_URL = 'https://cowljafosekwvxithwjd.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNvd2xqYWZvc2Vrd3Z4aXRod2pkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NTYzODcsImV4cCI6MjA5NDIzMjM4N30.c8YXP7EXDeTOw-mJEmnYZ_DJeZv6Qt6HVDzEf8J2K_I';
+const GOOGLE_CLIENT_ID = '383996846126-nnif0oek12u5iat0j61tst9hfsulv2t4.apps.googleusercontent.com';
 const ADMIN_FALLBACK_EMAIL = 'davidyeh51@gmail.com';
 
 let currentUser = null;
 let currentMemberRole = null; // 'admin' | 'internal' | 'owner'
+let currentGisNonce = '';
+let lastHandledSessionUid = null;
+
+async function generateNoncePair() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  const raw = btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  const hashed = Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+  return { raw, hashed };
+}
+
+function showAuthError(msg) {
+  const box = document.getElementById('authErrorBox');
+  if (!box) return;
+  if (!msg) {
+    box.style.display = 'none';
+    box.textContent = '';
+  } else {
+    box.style.display = 'block';
+    box.textContent = '❌ ' + msg;
+  }
+}
+
+async function initGoogleSignInButton(attempt = 0) {
+  const container = document.getElementById('googleSignInBtnContainer');
+  if (!container) return;
+
+  // Detect LINE / FB / IG in-app browsers
+  const ua = navigator.userAgent || '';
+  if (/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua)) {
+    const warn = document.getElementById('inAppBrowserWarn');
+    if (warn) warn.style.display = 'block';
+  }
+
+  if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+    if (attempt < 30) {
+      setTimeout(() => initGoogleSignInButton(attempt + 1), 200);
+    } else {
+      showAuthError('Google 登入元件載入逾時，請重新整理頁面或改用 Chrome / Safari 開啟。');
+    }
+    return;
+  }
+
+  try {
+    const pair = await generateNoncePair();
+    currentGisNonce = pair.raw;
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      nonce: pair.hashed,
+      use_fedcm_for_prompt: false,
+      callback: async (resp) => {
+        if (!resp || !resp.credential) {
+          showAuthError('未取得 Google 登入憑證，請再試一次。');
+          return;
+        }
+        showAuthError('');
+        showAuthGate('loading');
+        const { data, error } = await supabaseClient.auth.signInWithIdToken({
+          provider: 'google',
+          token: resp.credential,
+          nonce: currentGisNonce
+        });
+        if (error) {
+          showAuthGate('login');
+          showAuthError('Google 登入驗證失敗：' + error.message);
+          initGoogleSignInButton(0);
+          return;
+        }
+        if (data && data.session) {
+          lastHandledSessionUid = null;
+          await handleAuthenticatedSession(data.session);
+        }
+      }
+    });
+
+    container.innerHTML = '';
+    window.google.accounts.id.renderButton(container, {
+      type: 'standard',
+      theme: 'filled_blue',
+      size: 'large',
+      text: 'signin_with',
+      shape: 'pill',
+      logo_alignment: 'left',
+      locale: 'zh_TW',
+      width: 300
+    });
+  } catch (e) {
+    showAuthError('Google 登入初始化失敗：' + (e.message || e));
+  }
+}
 
 function setAudienceMode(mode) {
   if (currentMemberRole === 'owner' && mode !== 'owner') return;
@@ -2170,31 +2265,15 @@ function openPptxModal() {
   openModal('pptxModal');
 }
 
-async function signInWithGoogle() {
-  if (!supabaseClient) {
-    alert('Supabase 連線尚未就緒，請重新整理頁面。');
-    return;
-  }
-  const redirectUrl = window.location.origin + window.location.pathname;
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: redirectUrl,
-      queryParams: { prompt: 'select_account' }
-    }
-  });
-  if (error) {
-    alert('Google 登入啟動失敗：' + error.message);
-  }
-}
-
 async function signOutGoogle() {
   if (supabaseClient) {
-    await supabaseClient.auth.signOut();
+    await supabaseClient.auth.signOut().catch(() => {});
   }
   currentUser = null;
   currentMemberRole = null;
+  lastHandledSessionUid = null;
   showAuthGate('login');
+  initGoogleSignInButton(0);
 }
 
 function showAuthGate(state, emailText) {
@@ -2230,8 +2309,14 @@ async function logAuditAction(action, viewMode) {
 async function handleAuthenticatedSession(session) {
   if (!session || !session.user) {
     showAuthGate('login');
+    initGoogleSignInButton(0);
     return;
   }
+  if (lastHandledSessionUid === session.user.id && currentMemberRole && currentMemberRole !== 'unauthorized') {
+    hideAuthGate();
+    return;
+  }
+  lastHandledSessionUid = session.user.id;
   currentUser = session.user;
   showAuthGate('loading');
 
@@ -2444,24 +2529,27 @@ async function loadAdminOrders() {
 }
 
 function initSupabase() {
-  const url = localStorage.getItem('SOLAR_8D_SUPABASE_URL') || DEFAULT_SUPABASE_URL;
-  const key = localStorage.getItem('SOLAR_8D_SUPABASE_KEY') || DEFAULT_SUPABASE_ANON_KEY;
+  const url = DEFAULT_SUPABASE_URL;
+  const key = DEFAULT_SUPABASE_ANON_KEY;
   if (url && key && window.supabase) {
     try {
       supabaseClient = window.supabase.createClient(url, key, {
         auth: {
           persistSession: true,
           autoRefreshToken: true,
-          detectSessionInUrl: true
+          detectSessionInUrl: true,
+          storageKey: 'yuandong_steel_auth_v2'
         }
       });
       updateConnUI(true);
 
       supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
           handleAuthenticatedSession(session);
         } else if (event === 'SIGNED_OUT') {
+          lastHandledSessionUid = null;
           showAuthGate('login');
+          initGoogleSignInButton(0);
         }
       });
 
@@ -2472,10 +2560,12 @@ function initSupabase() {
       console.warn("Supabase init error:", e);
       updateConnUI(false);
       showAuthGate('login');
+      showAuthError('資料庫初始化失敗：' + (e.message || e));
     }
   } else {
     updateConnUI(false);
     showAuthGate('login');
+    showAuthError('Supabase SDK 未載入，請檢查網路連線。');
   }
 }
 
@@ -2677,17 +2767,15 @@ window.addEventListener('DOMContentLoaded', () => {
 
     <!-- State A: Not logged in -->
     <div id="authStateLogin">
-      <button class="google-btn" onclick="signInWithGoogle()">
-        <svg width="20" height="20" viewBox="0 0 48 48">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        <span>使用 Google 帳號登入</span>
-      </button>
+      <div id="inAppBrowserWarn" style="display:none; background:#FEF3C7; border:1px solid #F59E0B; border-radius:8px; padding:10px 12px; font-size:0.78rem; color:#92400E; margin-bottom:12px; text-align:left; line-height:1.5;">
+        ⚠️ 偵測到您正在使用 LINE / App 內建瀏覽器，Google 安全政策可能會阻擋登入。請點擊右上角或右下角選單，選擇<strong>「以預設瀏覽器 (Safari / Chrome) 開啟」</strong>後再登入。
+      </div>
+      <div id="googleSignInBtnContainer" style="display:flex; justify-content:center; align-items:center; min-height:46px; margin-bottom:10px;">
+        <div style="font-size:0.82rem; color:#64748B;">⏳ 正在載入 Google 登入元件...</div>
+      </div>
+      <div id="authErrorBox" style="display:none; background:#FFF5F5; border:1px solid #FECACA; border-radius:8px; padding:10px 12px; font-size:0.78rem; color:#B91C1C; margin-top:8px; text-align:left; line-height:1.45;"></div>
       <div id="authLoginHint" style="font-size:0.75rem; color:#64748B; margin-top:12px;">
-        🔒 採用 Supabase OAuth 2.0 驗證與 PostgreSQL RLS 行級安全控管<br>
+        🔒 採用 Google Identity Services (OIDC ID Token) ✕ Supabase RLS 行級安全控管<br>
         系統管理者：<strong>davidyeh51@gmail.com</strong>
       </div>
     </div>
